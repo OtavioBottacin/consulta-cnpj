@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta Cadastral - CNPJ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="logo-icon.png">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <header class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center gap-4">
+            <img src="logo.png" alt="M&M Soluções em Sistemas" class="h-20 object-contain">
+            <div class="h-8 w-px bg-gray-200 hidden sm:block"></div>
+            <h1 class="text-xl font-semibold text-gray-800 tracking-tight hidden sm:block">Consulta Cadastral - CNPJ</h1>
+        </div>
+    </header>
+
+
+    <main class="flex-grow max-w-5xl mx-auto w-full px-4 py-8 md:py-12 flex flex-col items-center">
+        
+        <section class="w-full max-w-2xl bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 text-center transition-all">
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Consulte dados de empresas</h2>
+            <p class="text-gray-500 mb-8">Digite o CNPJ abaixo para buscar as informações cadastrais na base da Receita Federal.</p>
+            
+            <form id="search-form" class="relative flex flex-col md:flex-row gap-4 max-w-lg mx-auto">
+                <div class="relative flex-grow">
+                    <input 
+                        type="text" 
+                        id="cnpj-input" 
+                        placeholder="00.000.000/0000-00" 
+                        maxlength="18"
+                        class="w-full h-12 px-4 rounded-xl border border-gray-300 focus:border-[#00b4ff] focus:ring-2 focus:ring-[#00b4ff]/30 outline-none transition-all text-lg font-medium text-center md:text-left shadow-inner"
+                    >
+                </div>
+                <button 
+                    type="submit" 
+                    id="search-btn"
+                    class="h-12 px-8 bg-gradient-to-r from-[#00b4ff] to-[#8a2be2] hover:from-[#009de0] hover:to-[#7a22cc] active:scale-[0.98] text-white font-medium rounded-xl shadow-sm transition-all duration-200 flex items-center justify-center gap-2 min-w-[140px]"
+                >
+                    <span id="btn-text">Consultar</span>
+                    <svg id="btn-spinner" class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </button>
+            </form>
+        </section>
+
+        <section id="results-container" class="w-full mt-8 hidden transition-opacity duration-500 opacity-0">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden md:col-span-2">
+                    <div class="bg-gray-50/50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-[#8a2be2]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
+                            Identificação
+                        </h3>
+                        <span id="situacao-badge" class="px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-600 shadow-sm border border-gray-200">
+                            Situação
+                        </span>
+                    </div>
+                    <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div>
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">CNPJ</span>
+                            <span id="res-cnpj" class="text-gray-900 font-medium"></span>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Inscrição Estadual</span>
+                            <span id="res-ie" class="text-gray-900 font-medium"></span>
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Razão Social</span>
+                            <span id="res-razao" class="text-gray-900 font-medium"></span>
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Nome Fantasia</span>
+                            <span id="res-fantasia" class="text-gray-900 font-medium"></span>
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">CNAE Principal</span>
+                            <span id="res-cnae" class="text-gray-900 font-medium"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden h-full">
+                    <div class="bg-gray-50/50 px-6 py-4 border-b border-gray-100">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-[#8a2be2]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            Endereço
+                        </h3>
+                    </div>
+                    <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div class="sm:col-span-2">
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Logradouro</span>
+                            <span id="res-logradouro" class="text-gray-900 font-medium"></span>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Número</span>
+                            <span id="res-numero" class="text-gray-900 font-medium"></span>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Complemento</span>
+                            <span id="res-complemento" class="text-gray-900 font-medium"></span>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Bairro</span>
+                            <span id="res-bairro" class="text-gray-900 font-medium"></span>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Município / UF</span>
+                            <span id="res-municipio" class="text-gray-900 font-medium"></span>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">CEP</span>
+                            <span id="res-cep" class="text-gray-900 font-medium"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden h-full">
+                    <div class="bg-gray-50/50 px-6 py-4 border-b border-gray-100">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-[#8a2be2]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            Contato
+                        </h3>
+                    </div>
+                    <div class="p-6 grid grid-cols-1 gap-5">
+                        <div>
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Telefone</span>
+                            <span id="res-telefone" class="text-gray-900 font-medium"></span>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">E-mail</span>
+                            <span id="res-email" class="text-gray-900 font-medium break-all"></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-3"></div>
+
+    <script src="script.js"></script>
+</body>
+<footer class="w-full py-6 mt-12 bg-gray-50 border-t border-gray-200">
+  <div class="max-w-4xl mx-auto px-4 text-center text-sm text-gray-500">
+    <p>
+      Desenvolvido por <span class="font-semibold text-gray-700">Otavio Bottacin</span> • 
+      <a href="https://mmautomacao.com.br" target="_blank" class="text-blue-600 hover:text-blue-800 transition-colors">
+        M&M Soluções em Sistemas
+      </a>
+    </p>
+    <p class="mt-1 text-xs text-gray-400">© 2026 Todos os direitos reservados.</p>
+  </div>
+</footer>
+</html>
